@@ -29,7 +29,6 @@ class TestWarehouseFlow(common.CommonFlow):
                 },
             ],
         )
-        self.assertIn(flow.sequence_prefix, move_ship.picking_id.name)
         move_ship.picking_id.action_assign()
         self.assertEqual(move_ship.state, "assigned")
         self._validate_picking(move_ship.picking_id)
@@ -55,7 +54,6 @@ class TestWarehouseFlow(common.CommonFlow):
                 },
             ],
         )
-        self.assertIn(flow.sequence_prefix, move_ship.picking_id.name)
         move_pick = move_ship.move_orig_ids
         self.assertTrue(move_pick)
         move_pick.picking_id.action_assign()
@@ -68,18 +66,14 @@ class TestWarehouseFlow(common.CommonFlow):
     def test_no_rule_found_on_delivery_route(self):
         flow = self._get_flow("pick_ship")
         # Remove the rule
-        self.assertFalse(flow.warning)
-        rule = flow._get_rule_from_delivery_route()
+        rule = flow.route_ids.rule_ids.filtered(
+            lambda rule: rule.location_dest_id == self.loc_customer
+        )
         rule.unlink()
-        # Check the warning message
-        self.assertTrue(flow.warning)
         # Check that an error is raised when processing the move
         exception_msg = (
-            "No rule corresponding to ."
-            + f"*{flow.to_picking_type_id.display_name}.* operation type "
-            + "has been found on delivery route ."
-            + f"*{flow.delivery_route_id.display_name}.*.\n"
-            + "Please check your configuration."
+            f"No rule of the route {flow.route_ids.display_name} brings the "
+            f"goods to {self.loc_customer.display_name}."
         )
         with self.assertRaisesRegex(UserError, exception_msg):
             self._run_procurement(self.product, 10, flow.carrier_ids)

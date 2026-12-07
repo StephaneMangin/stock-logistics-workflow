@@ -41,7 +41,7 @@ class CommonFlow(TransactionCase):
             product, location, quantity, package_id=package, lot_id=lot
         )
 
-    def _run_procurement(self, product, qty, carrier=None):
+    def _run_procurement(self, product, qty, carrier=None, location=None):
         proc_group = self.env["procurement.group"]
         uom = product.uom_id
         proc_qty, proc_uom = uom._adjust_uom_quantities(qty, uom)
@@ -60,7 +60,7 @@ class CommonFlow(TransactionCase):
             product,
             proc_qty,
             proc_uom,
-            self.loc_customer,
+            location or self.loc_customer,
             product.name,
             "PROC TEST",
             self.company,

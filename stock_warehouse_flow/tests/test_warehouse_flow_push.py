@@ -17,9 +17,11 @@ class TestWarehouseFlowPush(common.CommonFlow):
             move_pick,
             [
                 {
-                    "picking_type_id": flow.pick_type_id.id,
+                    "picking_type_id": self.env.ref(
+                        "stock_warehouse_flow.picking_type_post_pick"
+                    ).id,
                     "location_id": self.loc_stock.id,
-                    "location_dest_id": flow.to_output_stock_loc_id.id,
+                    "location_dest_id": flow.location_id.id,
                 },
             ],
         )
@@ -38,7 +40,6 @@ class TestWarehouseFlowPush(common.CommonFlow):
                 },
             ],
         )
-        self.assertIn(flow.sequence_prefix, move_ship.picking_id.name)
 
     def test_flow_replaces_the_delivery_of_a_two_steps_warehouse(self):
         self.wh.delivery_steps = "pick_ship"
