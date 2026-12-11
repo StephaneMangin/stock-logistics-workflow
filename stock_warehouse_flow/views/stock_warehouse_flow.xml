@@ -23,10 +23,7 @@
                     <group>
                         <group name="info" colspan="4">
                             <group>
-                                <field
-                                    name="warehouse_id"
-                                    readonly="delivery_route_id"
-                                />
+                                <field name="warehouse_id" readonly="route_ids" />
                             </group>
                             <group>
                                 <field name="sequence" />
@@ -74,54 +71,24 @@
                             </div>
                         </group>
                         <group name="to" string="To">
-                            <field
-                                name="delivery_steps"
-                                invisible="delivery_route_id"
-                            />
-                            <field
-                                name="sequence_prefix"
-                                invisible="delivery_route_id"
-                                required="not delivery_route_id"
-                            />
-                            <field
-                                name="delivery_route_id"
-                                invisible="not delivery_route_id"
-                            />
-                            <field
-                                name="to_picking_type_id"
-                                invisible="not delivery_route_id"
-                            />
-                            <field
-                                name="to_output_stock_loc_id"
-                                readonly="delivery_route_id"
-                                invisible="delivery_steps == 'ship_only'"
-                            />
-                            <field
-                                name="warning"
-                                class="alert alert-warning"
-                                role="alert"
-                                invisible="not warning"
-                                nolabel="1"
-                                colspan="2"
-                            />
+                            <field name="location_id" />
+                            <field name="to_picking_type_id" />
                             <button
                                 name="action_generate_route"
                                 type="object"
                                 string="Generate route"
                                 class="oe_highlight"
-                                invisible="delivery_route_id"
+                                invisible="route_ids"
                             />
                         </group>
                     </group>
                     <notebook>
-                        <page string="Rules" name="rules">
-                            <field name="rule_ids" nolabel="1">
+                        <page string="Routes" name="routes">
+                            <field name="route_ids" nolabel="1">
                                 <list>
-                                    <field name="action" />
-                                    <field name="picking_type_id" />
-                                    <field name="location_src_id" />
-                                    <field name="location_dest_id" />
-                                    <field name="group_id" />
+                                    <field name="name" />
+                                    <field name="supply_ids" widget="many2many_tags" />
+                                    <field name="step_summary" />
                                 </list>
                             </field>
                         </page>
@@ -131,38 +98,6 @@
                                     <field name="name" />
                                 </list>
                             </field>
-                        </page>
-                        <page
-                            string="Technical Information"
-                            name="technical_info"
-                            groups="base.group_no_one"
-                        >
-                            <group>
-                                <group string="Locations" name="locations">
-                                    <field
-                                        name="pack_stock_loc_id"
-                                        readonly="delivery_route_id"
-                                        invisible="delivery_steps != 'pick_pack_ship'"
-                                    />
-                                    <field
-                                        name="output_stock_loc_id"
-                                        invisible="not output_stock_loc_id"
-                                    />
-                                </group>
-                                <group string="Operation Types" name="picking_types">
-                                    <field
-                                        name="pick_type_id"
-                                        readonly="delivery_route_id"
-                                        invisible="delivery_steps == 'ship_only'"
-                                    />
-                                    <field
-                                        name="pack_type_id"
-                                        readonly="delivery_route_id"
-                                        invisible="delivery_steps != 'pick_pack_ship'"
-                                    />
-                                    <field name="out_type_id" />
-                                </group>
-                            </group>
                         </page>
                     </notebook>
                 </sheet>
@@ -174,14 +109,13 @@
         <field name="name">stock.warehouse.flow.tree</field>
         <field name="model">stock.warehouse.flow</field>
         <field name="arch" type="xml">
-            <list decoration-warning="warning">
+            <list>
                 <field name="warehouse_id" />
                 <field name="name" />
                 <field name="from_picking_type_id" />
                 <field name="move_domain" />
                 <field name="carrier_ids" widget="many2many_tags" />
                 <field name="to_picking_type_id" />
-                <field name="warning" column_invisible="1" />
             </list>
         </field>
     </record>
@@ -210,11 +144,6 @@
                         string='From operation type'
                         name="groupby_from_picking_type"
                         context="{'group_by': 'from_picking_type_id'}"
-                    />
-                    <filter
-                        string='To operation type'
-                        name="groupby_to_picking_type"
-                        context="{'group_by': 'to_picking_type_id'}"
                     />
                 </group>
             </search>

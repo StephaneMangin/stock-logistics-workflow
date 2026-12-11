@@ -1,21 +1,92 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!-- Copyright 2022 Camptocamp SA
+     Copyright 2026 Atrium res Informatica
      License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
 <odoo>
+    <record id="stock_location_post_output" model="stock.location">
+        <field name="name">Post Output</field>
+        <field
+            name="location_id"
+            model="stock.warehouse"
+            eval="obj().env.ref('stock.warehouse0').view_location_id.id"
+        />
+    </record>
+
+    <record id="stock_location_normal_packing" model="stock.location">
+        <field name="name">Normal Packing</field>
+        <field
+            name="location_id"
+            model="stock.warehouse"
+            eval="obj().env.ref('stock.warehouse0').view_location_id.id"
+        />
+    </record>
+
+    <record id="stock_location_normal_output" model="stock.location">
+        <field name="name">Normal Output</field>
+        <field
+            name="location_id"
+            model="stock.warehouse"
+            eval="obj().env.ref('stock.warehouse0').view_location_id.id"
+        />
+    </record>
+
+    <record id="picking_type_post_pick" model="stock.picking.type">
+        <field name="name">Post Pick</field>
+        <field name="code">internal</field>
+        <field name="sequence_code">POST-PICK</field>
+        <field name="warehouse_id" ref="stock.warehouse0" />
+        <field name="default_location_src_id" ref="stock.stock_location_stock" />
+        <field name="default_location_dest_id" ref="stock_location_post_output" />
+    </record>
+
+    <record id="picking_type_post_out" model="stock.picking.type">
+        <field name="name">Post Delivery</field>
+        <field name="code">outgoing</field>
+        <field name="sequence_code">POST-OUT</field>
+        <field name="warehouse_id" ref="stock.warehouse0" />
+        <field name="default_location_src_id" ref="stock_location_post_output" />
+        <field name="default_location_dest_id" ref="stock.stock_location_customers" />
+    </record>
+
+    <record id="picking_type_normal_pick" model="stock.picking.type">
+        <field name="name">Normal Pick</field>
+        <field name="code">internal</field>
+        <field name="sequence_code">NORMAL-PICK</field>
+        <field name="warehouse_id" ref="stock.warehouse0" />
+        <field name="default_location_src_id" ref="stock.stock_location_stock" />
+        <field name="default_location_dest_id" ref="stock_location_normal_packing" />
+    </record>
+
+    <record id="picking_type_normal_pack" model="stock.picking.type">
+        <field name="name">Normal Pack</field>
+        <field name="code">internal</field>
+        <field name="sequence_code">NORMAL-PACK</field>
+        <field name="warehouse_id" ref="stock.warehouse0" />
+        <field name="default_location_src_id" ref="stock_location_normal_packing" />
+        <field name="default_location_dest_id" ref="stock_location_normal_output" />
+    </record>
+
+    <record id="picking_type_normal_out" model="stock.picking.type">
+        <field name="name">Normal Delivery</field>
+        <field name="code">outgoing</field>
+        <field name="sequence_code">NORMAL-OUT</field>
+        <field name="warehouse_id" ref="stock.warehouse0" />
+        <field name="default_location_src_id" ref="stock_location_normal_output" />
+        <field name="default_location_dest_id" ref="stock.stock_location_customers" />
+    </record>
+
     <record id="stock_warehouse_flow_delivery_ship_only" model="stock.warehouse.flow">
         <field name="name">Delivery Ship Only</field>
         <field name="warehouse_id" ref="stock.warehouse0" />
+        <field name="location_id" ref="stock.stock_location_stock" />
         <field name="from_picking_type_id" ref="stock.picking_type_out" />
-        <field name="delivery_steps">ship_only</field>
-        <field name="sequence_prefix">DIRECT</field>
     </record>
 
     <record id="stock_warehouse_flow_delivery_pick_ship" model="stock.warehouse.flow">
         <field name="name">The Poste - Delivery Pick Ship</field>
         <field name="warehouse_id" ref="stock.warehouse0" />
+        <field name="location_id" ref="stock_location_post_output" />
         <field name="from_picking_type_id" ref="stock.picking_type_out" />
-        <field name="delivery_steps">pick_ship</field>
-        <field name="sequence_prefix">POST</field>
         <field name="carrier_ids" eval="[(6, 0, [ref('delivery.delivery_carrier')])]" />
     </record>
 
@@ -25,12 +96,77 @@
     >
         <field name="name">Normal - Delivery Pick Pack Ship</field>
         <field name="warehouse_id" ref="stock.warehouse0" />
+        <field name="location_id" ref="stock_location_normal_packing" />
         <field name="from_picking_type_id" ref="stock.picking_type_out" />
-        <field name="delivery_steps">pick_pack_ship</field>
-        <field name="sequence_prefix">NORMAL</field>
         <field
             name="carrier_ids"
             eval="[(6, 0, [ref('delivery.delivery_local_delivery')])]"
+        />
+    </record>
+
+    <record id="stock_warehouse_step_ship_only_out" model="stock.warehouse.step">
+        <field name="warehouse_id" ref="stock.warehouse0" />
+        <field name="picking_type_id" ref="stock.picking_type_out" />
+        <field
+            name="flow_ids"
+            eval="[(6, 0, [ref('stock_warehouse_flow_delivery_ship_only')])]"
+        />
+    </record>
+
+    <record id="stock_warehouse_step_post_pick" model="stock.warehouse.step">
+        <field name="warehouse_id" ref="stock.warehouse0" />
+        <field name="picking_type_id" ref="picking_type_post_pick" />
+        <field
+            name="flow_ids"
+            eval="[(6, 0, [ref('stock_warehouse_flow_delivery_pick_ship')])]"
+        />
+    </record>
+
+    <record id="stock_warehouse_step_post_out" model="stock.warehouse.step">
+        <field name="warehouse_id" ref="stock.warehouse0" />
+        <field name="picking_type_id" ref="picking_type_post_out" />
+        <field
+            name="flow_ids"
+            eval="[(6, 0, [ref('stock_warehouse_flow_delivery_pick_ship')])]"
+        />
+    </record>
+
+    <record id="stock_warehouse_step_normal_pick" model="stock.warehouse.step">
+        <field name="warehouse_id" ref="stock.warehouse0" />
+        <field name="picking_type_id" ref="picking_type_normal_pick" />
+        <field
+            name="flow_ids"
+            eval="[(6, 0, [ref('stock_warehouse_flow_delivery_pick_pack_ship')])]"
+        />
+    </record>
+
+    <record id="stock_warehouse_step_normal_pack" model="stock.warehouse.step">
+        <field name="warehouse_id" ref="stock.warehouse0" />
+        <field name="picking_type_id" ref="picking_type_normal_pack" />
+        <field
+            name="flow_ids"
+            eval="[(6, 0, [ref('stock_warehouse_flow_delivery_pick_pack_ship')])]"
+        />
+    </record>
+
+    <record id="stock_warehouse_step_normal_out" model="stock.warehouse.step">
+        <field name="warehouse_id" ref="stock.warehouse0" />
+        <field name="picking_type_id" ref="picking_type_normal_out" />
+        <field
+            name="flow_ids"
+            eval="[(6, 0, [ref('stock_warehouse_flow_delivery_pick_pack_ship')])]"
+        />
+    </record>
+
+    <record id="stock_warehouse_supply_stock" model="stock.warehouse.supply">
+        <field name="warehouse_id" ref="stock.warehouse0" />
+        <field
+            name="flow_ids"
+            eval="[(6, 0, [
+                ref('stock_warehouse_flow_delivery_ship_only'),
+                ref('stock_warehouse_flow_delivery_pick_ship'),
+                ref('stock_warehouse_flow_delivery_pick_pack_ship'),
+            ])]"
         />
     </record>
 </odoo>

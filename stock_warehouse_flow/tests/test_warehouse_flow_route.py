@@ -20,9 +20,15 @@ class TestWarehouseFlowRoute(common.CommonFlow):
         flow = self._get_flow("ship_only")
         self.assertIn(self.wh.delivery_route_id, flow.impacted_route_ids)
 
-    def test_deleted_route_is_generated_again_with_the_same_operation_types(self):
-        flow = self._get_flow("pick_pack_ship")
-        picking_types = flow.delivery_route_id.rule_ids.picking_type_id
-        flow.delivery_route_id.unlink()
-        flow.action_generate_route()
-        self.assertEqual(flow.delivery_route_id.rule_ids.picking_type_id, picking_types)
+    def test_flow_replaces_the_delivery_to_another_company(self):
+        inter_company_location = self.env.ref("stock.stock_location_inter_company")
+        inter_company_location.active = True
+        moves_before = self.env["stock.move"].search([])
+        flow = self._get_flow("ship_only")
+
+        self._run_procurement(
+            self.product, 10, flow.carrier_ids, inter_company_location
+        )
+
+        move_ship = self.env["stock.move"].search([]) - moves_before
+        self.assertEqual(move_ship.rule_id.route_id, flow.route_ids)

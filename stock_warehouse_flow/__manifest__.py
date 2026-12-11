@@ -3,10 +3,11 @@
 {
     "name": "Stock Warehouse Flow",
     "summary": "Configure routing flow for stock moves",
-    "author": "Camptocamp, BCIM, Odoo Community Association (OCA)",
+    "author": "Camptocamp, BCIM, Atrium res Informatica, "
+    "Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/stock-logistics-workflow",
     "category": "Warehouse Management",
-    "version": "18.0.1.0.0",
+    "version": "18.0.2.0.0",
     "license": "AGPL-3",
     "depends": [
         # core
@@ -22,6 +23,8 @@
     ],
     "data": [
         "security/ir.model.access.csv",
+        "security/stock_warehouse_step.xml",
+        "security/stock_warehouse_supply.xml",
         "views/stock_route.xml",
         "views/stock_warehouse_flow.xml",
         "views/stock_warehouse.xml",

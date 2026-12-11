@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!-- Copyright 2022 Camptocamp SA
+     Copyright 2026 Atrium res Informatica
      License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
 <odoo>
     <record id="view_warehouse" model="ir.ui.view">
@@ -16,6 +17,76 @@
                     type="object"
                 />
             </div>
+            <page name="warehouse_config" position="after">
+                <page
+                    string="Supplies"
+                    name="supplies"
+                    groups="stock.group_stock_manager"
+                >
+                    <separator
+                        name="flows_title"
+                        string="How the goods leave the warehouse"
+                    />
+                    <field name="flow_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle" />
+                            <field name="name" />
+                            <field
+                                name="from_picking_type_id"
+                                options="{'no_create': True}"
+                            />
+                            <field
+                                name="location_id"
+                                domain="[('warehouse_id', 'in', (parent.id, False))]"
+                                options="{'no_create': True}"
+                            />
+                        </list>
+                    </field>
+                    <separator
+                        name="supplies_title"
+                        string="Where the goods come from"
+                    />
+                    <field name="supply_ids">
+                        <list editable="bottom">
+                            <field
+                                name="flow_ids"
+                                widget="many2many_tags"
+                                options="{'no_create': True}"
+                            />
+                        </list>
+                    </field>
+                </page>
+                <page
+                    string="Route Steps"
+                    name="route_steps"
+                    groups="stock.group_stock_manager"
+                >
+                    <field name="step_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle" />
+                            <field
+                                name="picking_type_id"
+                                options="{'no_create': True}"
+                            />
+                            <field
+                                name="location_src_id"
+                                options="{'no_create': True}"
+                            />
+                            <field
+                                name="location_dest_id"
+                                options="{'no_create': True}"
+                            />
+                            <field
+                                name="flow_ids"
+                                widget="many2many_tags"
+                                domain="[('warehouse_id', '=', parent.id)]"
+                                options="{'no_create': True}"
+                                optional="show"
+                            />
+                        </list>
+                    </field>
+                </page>
+            </page>
         </field>
     </record>
 </odoo>
